@@ -1,0 +1,33 @@
+sku,nombre,marca,categoria,precio_efectivo,precio_tarjeta,stock_quito,stock_guayaquil,garantia_meses,especificaciones,descripcion
+LAP-001,Laptop Lenovo IdeaPad Slim 3 15,Lenovo,laptop,549,599,6,4,12,cpu=Intel Core i5-1235U;ram=8GB;almacenamiento=512GB SSD;pantalla=15.6 FHD;gpu=Intel Iris Xe;so=Windows 11,Laptop ligera para estudiantes y oficina
+LAP-002,Laptop HP 15-fd0000la,HP,laptop,489,529,3,5,12,cpu=Intel Core i3-1315U;ram=8GB;almacenamiento=256GB SSD;pantalla=15.6 FHD;gpu=Intel UHD;so=Windows 11,Laptop económica para tareas básicas y clases virtuales
+LAP-003,Laptop ASUS Vivobook 16 Ryzen 7,ASUS,laptop,689,749,4,2,12,cpu=AMD Ryzen 7 7730U;ram=16GB;almacenamiento=512GB SSD;pantalla=16 WUXGA;gpu=AMD Radeon;so=Windows 11,Buena relación precio-rendimiento para multitarea y programación
+LAP-004,Laptop Acer Nitro V 15 RTX 4050,Acer,laptop,1049,1129,2,3,12,cpu=Intel Core i5-13420H;ram=16GB;almacenamiento=512GB SSD;pantalla=15.6 FHD 144Hz;gpu=NVIDIA RTX 4050 6GB;so=Windows 11,Laptop gamer de entrada y para diseño/edición
+LAP-005,Laptop ASUS TUF Gaming A15 RTX 4060,ASUS,laptop,1299,1399,1,2,12,cpu=AMD Ryzen 7 7435HS;ram=16GB;almacenamiento=1TB SSD;pantalla=15.6 FHD 144Hz;gpu=NVIDIA RTX 4060 8GB;so=Windows 11,Gaming y edición de video exigente
+LAP-006,MacBook Air 13 M3,Apple,laptop,1189,1269,2,1,12,cpu=Apple M3;ram=8GB;almacenamiento=256GB SSD;pantalla=13.6 Liquid Retina;gpu=Apple M3 8 núcleos;so=macOS,Ultraligera con gran batería; ideal para diseño y universidad
+LAP-007,Laptop Dell Inspiron 15 3530 i7,Dell,laptop,869,929,3,0,12,cpu=Intel Core i7-1355U;ram=16GB;almacenamiento=512GB SSD;pantalla=15.6 FHD 120Hz;gpu=Intel Iris Xe;so=Windows 11,Para profesionales y oficina exigente
+LAP-008,Laptop Lenovo LOQ 15 RTX 3050,Lenovo,laptop,899,969,0,3,12,cpu=Intel Core i5-12450HX;ram=12GB;almacenamiento=512GB SSD;pantalla=15.6 FHD 144Hz;gpu=NVIDIA RTX 3050 6GB;so=Windows 11,Gaming de entrada y AutoCAD
+CEL-001,Samsung Galaxy A55 5G 256GB,Samsung,celular,429,469,8,10,12,pantalla=6.6 Super AMOLED 120Hz;ram=8GB;almacenamiento=256GB;camara=50MP;bateria=5000mAh;5g=si,Gama media premium con buena cámara
+CEL-002,Samsung Galaxy A16 128GB,Samsung,celular,189,209,15,12,12,pantalla=6.7 Super AMOLED;ram=4GB;almacenamiento=128GB;camara=50MP;bateria=5000mAh;5g=no,Económico con 6 años de actualizaciones
+CEL-003,Xiaomi Redmi Note 14 Pro 256GB,Xiaomi,celular,349,379,10,7,12,pantalla=6.67 AMOLED 120Hz;ram=8GB;almacenamiento=256GB;camara=200MP;bateria=5110mAh;5g=no,Cámara de 200MP y carga rápida de 45W
+CEL-004,Xiaomi Redmi 14C 128GB,Xiaomi,celular,129,145,20,18,12,pantalla=6.88 120Hz;ram=4GB;almacenamiento=128GB;camara=50MP;bateria=5160mAh;5g=no,El más económico con pantalla grande
+CEL-005,iPhone 15 128GB,Apple,celular,899,959,3,4,12,pantalla=6.1 Super Retina XDR;ram=6GB;almacenamiento=128GB;camara=48MP;bateria=3349mAh;5g=si,iPhone con Dynamic Island y USB-C
+CEL-006,iPhone 16 Pro 256GB,Apple,celular,1399,1489,1,2,12,pantalla=6.3 ProMotion 120Hz;ram=8GB;almacenamiento=256GB;camara=48MP triple;bateria=3582mAh;5g=si,Gama alta de Apple con chip A18 Pro
+CEL-007,Motorola Moto G85 5G 256GB,Motorola,celular,259,285,6,6,12,pantalla=6.67 pOLED 120Hz;ram=8GB;almacenamiento=256GB;camara=50MP;bateria=5000mAh;5g=si,5G económico con pantalla curva
+CEL-008,Samsung Galaxy S24 FE 256GB,Samsung,celular,699,749,4,3,12,pantalla=6.7 Dynamic AMOLED 120Hz;ram=8GB;almacenamiento=256GB;camara=50MP triple;bateria=4700mAh;5g=si,Gama alta accesible con Galaxy AI
+TAB-001,Samsung Galaxy Tab A9+ 64GB,Samsung,tablet,219,239,7,5,12,pantalla=11 90Hz;ram=4GB;almacenamiento=64GB;wifi=si;lte=no,Tablet para estudio y entretenimiento
+TAB-002,iPad 10.9 (10ma gen) 64GB,Apple,tablet,449,489,3,3,12,pantalla=10.9 Liquid Retina;chip=A14 Bionic;almacenamiento=64GB;wifi=si,iPad para clases y apuntes
+MON-001,Monitor Samsung 24 FHD 75Hz,Samsung,monitor,119,129,10,8,12,tamaño=24;resolucion=1920x1080;tasa=75Hz;panel=IPS;puertos=HDMI VGA,Monitor para oficina y casa
+MON-002,Monitor LG UltraGear 27 QHD 165Hz,LG,monitor,289,315,4,3,12,tamaño=27;resolucion=2560x1440;tasa=165Hz;panel=IPS;puertos=HDMI DisplayPort,Monitor gamer y para diseño
+IMP-001,Impresora Epson EcoTank L3250 WiFi,Epson,impresora,219,239,9,7,12,tipo=tinta continua;funciones=imprime copia escanea;wifi=si;color=si,Multifuncional con tinta continua de bajo costo por página
+IMP-002,Impresora HP Smart Tank 580,HP,impresora,229,249,4,6,12,tipo=tinta continua;funciones=imprime copia escanea;wifi=si;color=si,Multifuncional WiFi para casa y negocio
+ACC-001,Audífonos Sony WH-CH520 Bluetooth,Sony,accesorio,59,65,12,15,6,tipo=over-ear;conexion=Bluetooth 5.2;bateria=50h,Audífonos inalámbricos livianos
+ACC-002,AirPods (4ta gen),Apple,accesorio,149,165,5,5,12,tipo=in-ear;conexion=Bluetooth;estuche=USB-C,Audífonos inalámbricos de Apple
+ACC-003,Mouse Logitech M170 inalámbrico,Logitech,accesorio,14,16,30,25,12,conexion=USB 2.4GHz;bateria=AA,Mouse inalámbrico básico
+ACC-004,Teclado + Mouse Logitech MK235,Logitech,accesorio,29,32,15,12,12,conexion=USB 2.4GHz;idioma=español,Combo inalámbrico en español
+ACC-005,Disco SSD externo Kingston XS1000 1TB,Kingston,accesorio,95,105,8,6,12,capacidad=1TB;conexion=USB-C 3.2;velocidad=1050MB/s,SSD portátil de bolsillo
+ACC-006,Memoria USB SanDisk 64GB,SanDisk,accesorio,9,10,50,40,6,capacidad=64GB;conexion=USB 3.0,Pendrive
+ACC-007,Cargador Samsung 25W USB-C,Samsung,accesorio,19,22,20,20,6,potencia=25W;conector=USB-C,Cargador rápido original
+ACC-008,Mochila para laptop 15.6 Targus,Targus,accesorio,35,39,10,10,6,tamaño=15.6;material=poliéster resistente al agua,Mochila acolchada
+ACC-009,Router TP-Link Archer C6 AC1200,TP-Link,accesorio,45,49,8,9,12,wifi=AC1200 doble banda;antenas=4,Router para hogar y pequeña oficina
+ACC-010,Smartwatch Xiaomi Redmi Watch 5 Active,Xiaomi,accesorio,49,55,10,8,6,pantalla=2 LCD;bateria=18 días;llamadas=Bluetooth,Reloj inteligente económico
