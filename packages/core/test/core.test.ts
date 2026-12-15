@@ -11,6 +11,8 @@ import {
   descifrar,
   filasAProductos,
   formaPagoNoDisponible,
+  aplicarMapeo,
+  generarNumeroPedido,
   parseCsv,
   parseXlsx,
   type Producto,
@@ -112,4 +114,19 @@ test("importación de Excel (.xlsx)", async () => {
   assert.equal(productos[0]?.precio_efectivo, 14.5);
   assert.deepEqual(productos[0]?.stock, { quito: 4 });
   assert.equal(productos[1]?.stock.quito, 0);
+});
+
+test("el mapeo ignora campos desconocidos y no toca el prototipo", () => {
+  const fila = { codigo: "A1", nombre_largo: "Cable", existencia: "3" };
+  const mapeo = JSON.parse('{"sku":"codigo","nombre":"nombre_largo","stock_quito":"existencia","__proto__":"codigo","otro":"codigo"}');
+  const r = aplicarMapeo(fila, mapeo);
+  assert.equal(r.sku, "A1");
+  assert.equal(r.nombre, "Cable");
+  assert.equal(r.stock_quito, "3");
+  assert.equal(Object.hasOwn(r, "otro"), false);
+  assert.equal(({} as Record<string, unknown>).sku, undefined);
+});
+
+test("número de pedido con prefijo y 6 caracteres sin ambigüedad", () => {
+  assert.match(generarNumeroPedido("TM"), /^TM-[A-HJ-NP-Z2-9]{6}$/);
 });

@@ -53,6 +53,10 @@ async function verificarHost(host: string): Promise<void> {
   if (ips.some(esIpPrivada)) throw new BadRequestException("No se permite conectar a direcciones de red privada o locales");
 }
 
+// Nota de seguridad (CodeQL "consulta construida con datos del usuario"): es a propósito. El administrador
+// de la tienda escribe la consulta para SU propia base de datos, con SUS credenciales; nunca corre contra la
+// base de Rimaq. Defensas: solo una sentencia SELECT/WITH, transacción de solo lectura, tiempo límite, tope de
+// filas y bloqueo de hosts privados o locales (verificarHost).
 async function leerPostgres(url: string, consulta: string): Promise<Fila[]> {
   await verificarHost(new URL(url).hostname);
   const cliente = new pg.Client({ connectionString: url, statement_timeout: TIEMPO_LIMITE_MS, connectionTimeoutMillis: 10_000 });
@@ -62,7 +66,7 @@ async function leerPostgres(url: string, consulta: string): Promise<Fila[]> {
     const r = await cliente.query(`SELECT * FROM (${consulta}) AS rimaq_origen LIMIT ${MAX_FILAS + 1}`);
     await cliente.query("ROLLBACK");
     if (r.rows.length > MAX_FILAS) throw new BadRequestException(`La consulta devuelve más de ${MAX_FILAS} filas`);
-    return r.rows.map(normalizarFila);
+    return r.rows.map((f) => normalizarFila(f));
   } finally {
     await cliente.end().catch(() => {});
   }
@@ -81,19 +85,42 @@ async function leerMysql(url: string, consulta: string): Promise<Fila[]> {
     await conexion.query("ROLLBACK");
     const lista = filas as Record<string, unknown>[];
     if (lista.length > MAX_FILAS) throw new BadRequestException(`La consulta devuelve más de ${MAX_FILAS} filas`);
-    return lista.map((fila) => normalizarFila(fila));
+    return lista.map((f) => normalizarFila(f));
   } finally {
     await conexion.end().catch(() => {});
   }
 }
 
-async function leerCsvUrl(url: string): Promise<Fila[]> {
-  const u = new URL(url);
+const MAX_REDIRECCIONES = 5;
+
+async function verificarUrlPublica(u: URL): Promise<void> {
   if (u.protocol !== "https:" && process.env.CONECTORES_PERMITIR_RED_LOCAL !== "true") {
     throw new BadRequestException("La URL debe empezar con https://");
   }
+  if (u.username || u.password) throw new BadRequestException("La URL no debe llevar usuario ni contraseña");
   await verificarHost(u.hostname);
-  const res = await fetch(u, { signal: AbortSignal.timeout(TIEMPO_LIMITE_MS), redirect: "follow" });
+}
+
+/**
+ * Descarga siguiendo redirecciones a mano: cada salto (Google Sheets redirige a googleusercontent.com)
+ * se vuelve a verificar, para que una redirección no lleve a la red interna.
+ */
+async function descargar(inicial: URL): Promise<Response> {
+  const limite = AbortSignal.timeout(TIEMPO_LIMITE_MS);
+  let actual = inicial;
+  for (let salto = 0; salto <= MAX_REDIRECCIONES; salto++) {
+    await verificarUrlPublica(actual);
+    const res = await fetch(actual, { signal: limite, redirect: "manual" });
+    const destino = res.headers.get("location");
+    if (res.status < 300 || res.status >= 400 || !destino) return res;
+    await res.body?.cancel();
+    actual = new URL(destino, actual);
+  }
+  throw new BadRequestException("La URL redirige demasiadas veces");
+}
+
+async function leerCsvUrl(url: string): Promise<Fila[]> {
+  const res = await descargar(new URL(url));
   if (!res.ok) throw new BadRequestException(`La URL respondió ${res.status}`);
   const largo = Number(res.headers.get("content-length") ?? 0);
   if (largo > MAX_BYTES_CSV) throw new BadRequestException("El archivo es demasiado grande (máximo 20 MB)");

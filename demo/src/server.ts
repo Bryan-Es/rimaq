@@ -113,7 +113,7 @@ app.post("/webhook", (req, res) => {
 
 async function manejarMensaje(phoneNumberId: string, msg: import("./whatsapp.js").MensajeEntrante) {
   const id = `wa:${msg.from}`;
-  console.log(`<- ${msg.from} [${msg.type}] ${msg.text?.body ?? msg.image?.caption ?? ""}`);
+  console.log("<- %s [%s] %s", limpiarLog(msg.from), limpiarLog(msg.type), limpiarLog(msg.text?.body ?? msg.image?.caption ?? ""));
   await wa.marcarLeido(phoneNumberId, msg.id);
 
   const texto = msg.text?.body ?? msg.interactive?.button_reply?.title ?? msg.interactive?.list_reply?.title;
@@ -153,7 +153,7 @@ async function manejarMensaje(phoneNumberId: string, msg: import("./whatsapp.js"
       "Disculpe, tuvimos un problema técnico para responderle. Un asesor le escribirá por aquí en breve 🙏",
     );
   }
-  console.log(`-> ${msg.from}: ${salida.respuesta.replace(/\n/g, " ")}`);
+  console.log("-> %s: %s", limpiarLog(msg.from), limpiarLog(salida.respuesta));
   registrarAviso(id, salida.avisoParaAsesor);
   await wa.enviarTexto(phoneNumberId, msg.from, salida.respuesta);
 }
