@@ -1,0 +1,33 @@
+{
+  "_ayuda": "Cada grupo lista palabras que significan lo mismo. La primera es la forma canónica. Las frases de varias palabras van en 'frases'. Escribir sin tildes y en minúsculas.",
+  "frases": {
+    "usbc": ["usb tipo c", "usb type c", "tipo c", "type c", "usb c", "usbc"],
+    "microusb": ["micro usb", "micro-usb", "microusb", "usb micro"],
+    "lightning": ["lightning", "tipo lightning", "cable de iphone", "conector de iphone"],
+    "usba": ["usb a", "usb tipo a", "tipo a"],
+    "pendrive": ["memoria usb", "memoria flash", "flash memory", "flash drive"],
+    "powerbank": ["power bank", "bateria externa", "bateria portatil", "cargador portatil"],
+    "smartwatch": ["reloj inteligente", "smart watch"],
+    "disco": ["disco duro", "disco externo", "disco solido"],
+    "mica": ["protector de pantalla", "vidrio templado"]
+  },
+  "palabras": [
+    ["celular", "telefono", "movil", "smartphone", "cel", "fono"],
+    ["laptop", "portatil", "notebook", "computadora", "computador", "pc", "lap"],
+    ["audifono", "auricular", "headphone", "headset", "earbud", "airpod", "cascos"],
+    ["cargador", "adaptador", "enchufe"],
+    ["cable", "cordon"],
+    ["mouse", "raton"],
+    ["teclado", "keyboard"],
+    ["monitor", "display"],
+    ["impresora", "printer"],
+    ["tablet", "tableta", "ipad"],
+    ["funda", "case", "carcasa"],
+    ["mica", "vidrio", "templado"],
+    ["pendrive", "flash"],
+    ["disco", "ssd", "hdd"],
+    ["parlante", "bocina", "altavoz", "speaker"],
+    ["gamer", "gaming", "juego", "juegos"],
+    ["barato", "economico", "baratito"]
+  ]
+}
