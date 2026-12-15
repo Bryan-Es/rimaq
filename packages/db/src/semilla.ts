@@ -111,7 +111,7 @@ async function main() {
          ON CONFLICT (phone_number_id) DO UPDATE SET token_cifrado = EXCLUDED.token_cifrado, activo = true`,
         [tiendaId, phoneNumberId, process.env.WHATSAPP_WABA_ID ?? null, process.env.WHATSAPP_NUMERO_VISIBLE ?? null, cifrar(token)],
       );
-      console.log(`Número de WhatsApp ${phoneNumberId} conectado a la tienda.`);
+      console.log("Número de WhatsApp conectado a la tienda.");
     }
     console.log(`Tienda TecnoMundo Ecuador lista: ${productos.length} productos.`);
   });

@@ -67,8 +67,7 @@ function nuevoNumeroPedido(): string {
   const alfabeto = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin 0/O ni 1/I para que no se confundan
   let numero: string;
   do {
-    const bytes = crypto.randomBytes(6);
-    numero = `${prefijo}-${[...bytes].map((b) => alfabeto[b % alfabeto.length]).join("")}`;
+    numero = `${prefijo}-${Array.from({ length: 6 }, () => alfabeto[crypto.randomInt(alfabeto.length)]).join("")}`;
   } while (pedidos.has(numero));
   return numero;
 }

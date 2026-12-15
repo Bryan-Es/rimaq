@@ -142,6 +142,6 @@ const ALFABETO = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin 0/O ni 1/I
 
 /** Número de pedido difícil de adivinar, p. ej. TM-7K3Q9P. La base de datos garantiza que sea único. */
 export function generarNumeroPedido(prefijo: string): string {
-  const bytes = crypto.randomBytes(6);
-  return `${prefijo}-${[...bytes].map((b) => ALFABETO[b % ALFABETO.length]).join("")}`;
+  const codigo = Array.from({ length: 6 }, () => ALFABETO[crypto.randomInt(ALFABETO.length)]).join("");
+  return `${prefijo}-${codigo}`;
 }

@@ -1,5 +1,6 @@
 // Webhook de WhatsApp (uno solo para todas las tiendas), conexión del número de cada tienda y simulador.
 import {
+  Header,
   BadRequestException,
   Body,
   ConflictException,
@@ -15,6 +16,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import type { Request } from "express";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { ClienteWhatsApp, cifrar, descifrar, enmascarar, firmaWebhookValida, type WebhookPayload } from "@rimaq/core";
 import { conTienda, sistema, type FilaCanal } from "@rimaq/db";
@@ -23,6 +25,14 @@ import { validar } from "../comun/util.js";
 import { Colas } from "./colas.js";
 import { Procesador } from "./procesador.js";
 
+/** Comparación en tiempo constante (evita adivinar el token midiendo tiempos). */
+function iguales(a: string | undefined, b: string | undefined): boolean {
+  if (!a || !b) return false;
+  const x = createHash("sha256").update(a).digest();
+  const y = createHash("sha256").update(b).digest();
+  return timingSafeEqual(x, y);
+}
+
 @Controller("webhook")
 export class WebhookController {
   constructor(@Inject(Colas) private readonly colas: Colas) {}
@@ -30,8 +40,12 @@ export class WebhookController {
   /** Meta llama con GET al guardar la URL del webhook. */
   @Publico()
   @Get()
+  @Header("Content-Type", "text/plain; charset=utf-8")
   verificar(@Query("hub.mode") modo: string, @Query("hub.verify_token") token: string, @Query("hub.challenge") reto: string) {
-    if (modo === "subscribe" && token && token === process.env.WHATSAPP_VERIFY_TOKEN) return reto;
+    // Meta envía un número como reto: cualquier otra cosa se rechaza (y nunca se devuelve como HTML).
+    if (modo === "subscribe" && iguales(token, process.env.WHATSAPP_VERIFY_TOKEN) && /^\d{1,64}$/.test(reto ?? "")) {
+      return reto.replace(/\D/g, "");
+    }
     throw new ForbiddenException();
   }
 
@@ -53,7 +67,7 @@ export class WebhookController {
         if (!phoneNumberId || !change.value.messages?.length) continue;
         const fila = await sistema.uno<{ tienda: string | null }>("SELECT tienda_por_phone_number_id($1) AS tienda", [phoneNumberId]);
         if (!fila?.tienda) {
-          console.warn(`Mensaje para un número que no está conectado a ninguna tienda: ${phoneNumberId}`);
+          console.warn("Mensaje para un número que no está conectado a ninguna tienda:", JSON.stringify(String(phoneNumberId).slice(0, 40)));
           continue;
         }
         const nombres = new Map((change.value.contacts ?? []).map((c) => [c.wa_id, c.profile?.name]));

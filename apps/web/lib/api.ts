@@ -14,6 +14,8 @@ export class ErrorApi extends Error {
 
 export async function api<T = unknown>(ruta: string, opciones: RequestInit & { json?: unknown } = {}): Promise<T> {
   const { json, ...init } = opciones;
+  // Solo rutas propias de la API (nunca otra URL ni subir de carpeta).
+  if (!/^\/[\w\-/?=&%.:,]*$/.test(ruta) || ruta.includes("..") || ruta.startsWith("//")) throw new Error(`Ruta de API inválida: ${ruta}`);
   const res = await fetch(`/api${ruta}`, {
     ...init,
     credentials: "same-origin",

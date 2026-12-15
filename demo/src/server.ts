@@ -36,13 +36,16 @@ app.use((req, res, next) => {
 });
 app.use(express.static(path.resolve("public")));
 
+/** Texto del cliente apto para la consola: sin saltos de línea ni caracteres de control. */
+function limpiarLog(s: unknown): string {
+  return String(s).replace(/[\r\n]+/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 300);
+}
+
 /** En el demo los avisos al equipo solo se muestran en consola; en el SaaS irán a la bandeja de los asesores. */
 function registrarAviso(id: string, aviso?: { tipo: "consulta" | "transferencia"; motivo: string }) {
   if (!aviso) return;
   const etiqueta = aviso.tipo === "consulta" ? "❓ Consulta para un asesor" : "⚠️  Transferido a un asesor";
-  // Sin saltos de línea ni caracteres de control: el texto viene del cliente.
-  const limpio = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 300);
-  console.log(`   ${etiqueta} (${limpio(id)}): ${limpio(aviso.motivo)}`);
+  console.log("   %s (%s): %s", etiqueta, limpiarLog(id), limpiarLog(aviso.motivo));
 }
 
 // ---------- Simulador web (para demos sin WhatsApp) ----------
@@ -142,7 +145,7 @@ async function manejarMensaje(phoneNumberId: string, msg: import("./whatsapp.js"
     salida = await responder(id, { texto: texto ?? msg.image?.caption, imagen });
   } catch (e) {
     // Si Claude falla (sin crédito, clave inválida, caída), el cliente no puede quedarse sin respuesta.
-    console.error(`   ❌ Error al responder a ${msg.from}:`, (e as Error).message);
+    console.error("   ❌ Error al responder a %s: %s", limpiarLog(msg.from), limpiarLog((e as Error).message));
     registrarAviso(id, { tipo: "consulta", motivo: `El bot falló al responder (${(e as Error).message}). Último mensaje: "${texto ?? "(imagen)"}"` });
     return wa.enviarTexto(
       phoneNumberId,

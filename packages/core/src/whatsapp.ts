@@ -1,7 +1,29 @@
 // Cliente mínimo de la WhatsApp Cloud API (Meta Graph API), con el token de cada tienda.
 import crypto from "node:crypto";
 
-const version = () => process.env.GRAPH_API_VERSION ?? "v25.0";
+const version = () => {
+  const v = process.env.GRAPH_API_VERSION ?? "v25.0";
+  if (!/^v\d{1,3}\.\d{1,3}$/.test(v)) throw new Error("GRAPH_API_VERSION inválida");
+  return v;
+};
+
+const GRAPH = "https://graph.facebook.com";
+/** Hosts de Meta desde los que se descargan los archivos de WhatsApp (el token solo se envía a estos). */
+const HOSTS_MEDIA = [".fbsbx.com", ".facebook.com", ".fbcdn.net", ".whatsapp.net"];
+
+/** Los IDs de Graph (número, media) son solo dígitos. */
+function idGraph(id: string, que: string): string {
+  if (!/^\d{1,30}$/.test(id)) throw new Error(`${que} inválido`);
+  return id;
+}
+
+function urlDeMedia(url: string): string {
+  const u = new URL(url);
+  if (u.protocol !== "https:" || !HOSTS_MEDIA.some((h) => u.hostname.endsWith(h))) {
+    throw new Error("URL de archivo de WhatsApp fuera de los dominios de Meta");
+  }
+  return u.toString();
+}
 
 export class ErrorGraph extends Error {
   constructor(
@@ -14,13 +36,17 @@ export class ErrorGraph extends Error {
 }
 
 export class ClienteWhatsApp {
+  private readonly phoneNumberId: string;
+
   constructor(
-    private readonly phoneNumberId: string,
+    phoneNumberId: string,
     private readonly token: string,
-  ) {}
+  ) {
+    this.phoneNumberId = idGraph(phoneNumberId, "Phone Number ID");
+  }
 
   private async graph(rutaOUrl: string, init: RequestInit = {}): Promise<Response> {
-    const url = rutaOUrl.startsWith("http") ? rutaOUrl : `https://graph.facebook.com/${version()}/${rutaOUrl}`;
+    const url = rutaOUrl.startsWith("http") ? urlDeMedia(rutaOUrl) : `${GRAPH}/${version()}/${rutaOUrl}`;
     const res = await fetch(url, {
       ...init,
       headers: {
@@ -87,8 +113,8 @@ export class ClienteWhatsApp {
   }
 
   async descargarMedia(mediaId: string): Promise<{ datos: Buffer; mime: string }> {
-    const info = (await (await this.graph(mediaId)).json()) as { url: string; mime_type: string };
-    const archivo = await this.graph(info.url);
+    const info = (await (await this.graph(idGraph(mediaId, "ID de archivo"))).json()) as { url: string; mime_type: string };
+    const archivo = await this.graph(urlDeMedia(info.url));
     return { datos: Buffer.from(await archivo.arrayBuffer()), mime: info.mime_type.split(";")[0] };
   }
 

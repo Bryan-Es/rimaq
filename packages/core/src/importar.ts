@@ -28,7 +28,12 @@ export type Mapeo = Partial<Record<CampoProducto, string>> & Record<`stock_${str
 
 const clave = (texto: string) => normalizar(texto).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
+/** Límite de un catálogo en texto (el panel acepta archivos de hasta 20 MB). */
+const MAX_CARACTERES_CSV = 25_000_000;
+
 export function parseCsv(contenido: string): Fila[] {
+  if (typeof contenido !== "string") throw new TypeError("El contenido del CSV debe ser texto");
+  if (contenido.length > MAX_CARACTERES_CSV) throw new RangeError("El archivo es demasiado grande");
   const texto = contenido.replace(/^﻿/, "");
   // Separador: coma o punto y coma (Excel en español suele exportar con ;)
   const primeraLinea = texto.split(/\r?\n/, 1)[0] ?? "";
@@ -108,14 +113,17 @@ export function normalizarFila(fila: Record<string, unknown>): Fila {
   );
 }
 
+const CAMPO_VALIDO = /^(sku|nombre|marca|categoria|precio_efectivo|precio_tarjeta|descripcion|especificaciones|garantia_meses|stock_[a-z0-9_]{1,40})$/;
+
 /** Aplica un mapeo de columnas. Sin mapeo, se asume que las columnas ya tienen los nombres de Rimaq. */
 export function aplicarMapeo(fila: Fila, mapeo: Mapeo | undefined): Fila {
   if (!mapeo || Object.keys(mapeo).length === 0) return fila;
-  const resultado: Fila = {};
+  const resultado = new Map<string, string>();
   for (const [campo, columna] of Object.entries(mapeo)) {
-    if (columna) resultado[campo] = fila[clave(columna)] ?? "";
+    // Solo campos conocidos de Rimaq o stock_<ciudad>: nunca __proto__ ni otras claves especiales.
+    if (columna && CAMPO_VALIDO.test(campo)) resultado.set(campo, fila[clave(columna)] ?? "");
   }
-  return resultado;
+  return Object.fromEntries(resultado);
 }
 
 export interface ResultadoConversion {
