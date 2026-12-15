@@ -16,8 +16,10 @@
     "dev:api": "npm -w @rimaq/api run dev",
     "dev:web": "npm -w @rimaq/web run dev",
     "demo": "npm -w demo-bot-whatsapp run dev",
-    "typecheck": "npm -w @rimaq/core run typecheck && npm -w @rimaq/db run typecheck && npm -w @rimaq/api run typecheck && npm -w @rimaq/web run typecheck",
-    "test": "npm -w @rimaq/core run test"
+    "typecheck": "npm -w @rimaq/core run typecheck && npm -w @rimaq/db run typecheck && npm -w @rimaq/api run typecheck && npm -w @rimaq/web run typecheck && npm -w demo-bot-whatsapp run typecheck -- --noEmit",
+    "test": "npm -w @rimaq/core run test",
+    "audit:prod": "npm audit --omit=dev --audit-level=high",
+    "test:integracion": "npm -w @rimaq/db run test"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

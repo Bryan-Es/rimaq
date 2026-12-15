@@ -2,7 +2,7 @@
 // En el SaaS real esto vendrá de la base de datos del cliente o de la importación.
 import fs from "node:fs";
 import path from "node:path";
-import ExcelJS from "exceljs";
+import { readSheet } from "read-excel-file/node";
 
 export interface Producto {
   sku: string;
@@ -69,22 +69,19 @@ function parseCsv(contenido: string): Record<string, string>[] {
 }
 
 async function leerXlsx(ruta: string): Promise<Record<string, string>[]> {
-  const libro = new ExcelJS.Workbook();
-  await libro.xlsx.readFile(ruta);
-  const hoja = libro.worksheets[0];
-  const encabezados: string[] = [];
-  hoja.getRow(1).eachCell((celda, col) => {
-    encabezados[col] = normalizar(String(celda.text));
-  });
+  const datos = await readSheet(ruta);
+  const texto = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : v == null ? "" : String(v)).trim();
+  const [cabecera = [], ...resto] = datos;
+  const encabezados = cabecera.map((h) => normalizar(texto(h)));
   const filas: Record<string, string>[] = [];
-  hoja.eachRow((row, n) => {
-    if (n === 1) return;
+  for (const valores of resto) {
     const obj: Record<string, string> = {};
-    row.eachCell((celda, col) => {
-      if (encabezados[col]) obj[encabezados[col]] = String(celda.text).trim();
+    encabezados.forEach((h, i) => {
+      const v = texto(valores[i]);
+      if (h && v !== "") obj[h] = v;
     });
     if (Object.keys(obj).length > 0) filas.push(obj);
-  });
+  }
   return filas;
 }
 

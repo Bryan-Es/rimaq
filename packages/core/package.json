@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
-    "exceljs": "^4.4.0",
+    "read-excel-file": "^9.3.28",
     "zod": "^4.6.7"
   },
   "devDependencies": {

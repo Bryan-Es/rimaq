@@ -9,7 +9,8 @@
   "scripts": {
     "migrar": "tsx src/migrar.ts",
     "semilla": "tsx src/semilla.ts",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@rimaq/core": "*",

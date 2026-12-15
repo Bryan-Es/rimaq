@@ -1,6 +1,6 @@
 // Importación del catálogo: CSV o Excel subido, una URL de CSV (p. ej. Google Sheets publicado)
 // o filas que vienen de la base de datos del cliente. Todo termina en filas -> Producto.
-import ExcelJS from "exceljs";
+import { readSheet } from "read-excel-file/node";
 import { normalizar } from "./texto.js";
 import type { Producto } from "./tipos.js";
 
@@ -66,23 +66,19 @@ export function parseCsv(contenido: string): Fila[] {
 }
 
 export async function parseXlsx(buffer: Buffer | ArrayBuffer): Promise<Fila[]> {
-  const libro = new ExcelJS.Workbook();
-  await libro.xlsx.load(buffer as ArrayBuffer);
-  const hoja = libro.worksheets[0];
-  if (!hoja) return [];
-  const encabezados: string[] = [];
-  hoja.getRow(1).eachCell((celda, col) => {
-    encabezados[col] = clave(String(celda.text));
-  });
+  const datos = await readSheet(Buffer.from(buffer as ArrayBuffer));
+  const texto = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : v == null ? "" : String(v)).trim();
+  const [cabecera = [], ...resto] = datos;
+  const encabezados = cabecera.map((h) => clave(texto(h)));
   const filas: Fila[] = [];
-  hoja.eachRow((row, n) => {
-    if (n === 1) return;
+  for (const valores of resto) {
     const obj: Fila = {};
-    row.eachCell((celda, col) => {
-      if (encabezados[col]) obj[encabezados[col]] = String(celda.text).trim();
+    encabezados.forEach((h, i) => {
+      const v = texto(valores[i]);
+      if (h && v !== "") obj[h] = v;
     });
     if (Object.keys(obj).length > 0) filas.push(obj);
-  });
+  }
   return filas;
 }
 

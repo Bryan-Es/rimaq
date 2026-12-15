@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   Buscador,
   ConfigTiendaSchema,
@@ -11,6 +12,7 @@ import {
   filasAProductos,
   formaPagoNoDisponible,
   parseCsv,
+  parseXlsx,
   type Producto,
 } from "../src/index.js";
 
@@ -99,4 +101,15 @@ test("cifrado ida y vuelta", () => {
   const c = cifrar("postgres://u:p@host/db");
   assert.notEqual(c, "postgres://u:p@host/db");
   assert.equal(descifrar(c), "postgres://u:p@host/db");
+});
+
+test("importación de Excel (.xlsx)", async () => {
+  const filas = await parseXlsx(readFileSync(new URL("./fixtures/catalogo.xlsx", import.meta.url)));
+  assert.equal(filas.length, 3);
+  const { productos, errores } = filasAProductos(filas);
+  assert.equal(productos.length, 2);
+  assert.equal(errores.length, 1);
+  assert.equal(productos[0]?.precio_efectivo, 14.5);
+  assert.deepEqual(productos[0]?.stock, { quito: 4 });
+  assert.equal(productos[1]?.stock.quito, 0);
 });
