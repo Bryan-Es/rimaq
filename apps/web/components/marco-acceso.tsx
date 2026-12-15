@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 export function Logo({ claro }: { claro?: boolean }) {
   return (
     <span className={`flex items-center gap-2 text-lg font-semibold tracking-tight ${claro ? "text-white" : "text-slate-900"}`}>
-      <span className="grid size-8 place-items-center rounded-lg bg-marca-600 text-white">R</span>
+      <span className="grid size-8 place-items-center rounded-lg bg-marca-600 text-white">R</span>{" "}
       Rimaq
     </span>
   );

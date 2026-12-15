@@ -443,10 +443,10 @@ function FilaProducto({ p, onCambio }: { p: Producto; onCambio: () => void }) {
             ))}
           </td>
           <td className="px-4 py-2.5 text-right whitespace-nowrap">
-            <button className="mr-3 text-xs text-marca-700 hover:underline" onClick={() => setEditando(true)}>
+            <button type="button" className="mr-3 text-xs text-marca-700 hover:underline" onClick={() => setEditando(true)}>
               Editar
             </button>
-            <button className="text-xs text-slate-500 hover:underline" onClick={() => guardar({ activo: !p.activo })}>
+            <button type="button" className="text-xs text-slate-500 hover:underline" onClick={() => guardar({ activo: !p.activo })}>
               {p.activo ? "Ocultar" : "Activar"}
             </button>
           </td>
@@ -479,7 +479,7 @@ export default function Catalogo() {
             ...(esAdmin ? [["importar", "Importar archivo"], ["conector", "Conectar mi sistema"]] : []),
           ] as [typeof vista, string][]
         ).map(([id, texto]) => (
-          <button key={id} onClick={() => setVista(id)} className={`-mb-px border-b-2 px-4 py-2 text-sm ${vista === id ? "border-marca-600 font-medium text-marca-900" : "border-transparent text-slate-500"}`}>
+          <button type="button" key={id} onClick={() => setVista(id)} className={`-mb-px border-b-2 px-4 py-2 text-sm ${vista === id ? "border-marca-600 font-medium text-marca-900" : "border-transparent text-slate-500"}`}>
             {texto}
           </button>
         ))}

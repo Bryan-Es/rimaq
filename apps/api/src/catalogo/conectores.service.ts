@@ -81,7 +81,7 @@ async function leerMysql(url: string, consulta: string): Promise<Fila[]> {
     await conexion.query("ROLLBACK");
     const lista = filas as Record<string, unknown>[];
     if (lista.length > MAX_FILAS) throw new BadRequestException(`La consulta devuelve más de ${MAX_FILAS} filas`);
-    return lista.map(normalizarFila);
+    return lista.map((fila) => normalizarFila(fila));
   } finally {
     await conexion.end().catch(() => {});
   }

@@ -104,7 +104,7 @@ export default function Simulador() {
             <p className="font-medium">{yo.tienda.nombre}</p>
             <p className="text-xs text-white/80">{escribiendo ? "escribiendo…" : estado === "asesor" ? "te atiende un asesor" : "en línea"}</p>
           </div>
-          <button onClick={reiniciar} className="rounded px-2 py-1 text-xs text-white/80 hover:bg-white/10">
+          <button type="button" onClick={reiniciar} className="rounded px-2 py-1 text-xs text-white/80 hover:bg-white/10">
             Reiniciar
           </button>
         </header>
@@ -139,7 +139,7 @@ export default function Simulador() {
         </div>
         <div className="flex gap-1.5 overflow-x-auto bg-[#f0f2f5] px-2 pt-2">
           {SUGERENCIAS.map((s) => (
-            <button key={s} onClick={() => enviar(s)} disabled={escribiendo} className="shrink-0 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-600">
+            <button type="button" key={s} onClick={() => enviar(s)} disabled={escribiendo} className="shrink-0 rounded-full border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-600">
               {s}
             </button>
           ))}
@@ -161,7 +161,7 @@ export default function Simulador() {
             placeholder="Escribe un mensaje"
             className="flex-1 rounded-full border-0 bg-white px-4 py-2 text-sm outline-none"
           />
-          <button disabled={escribiendo || !texto.trim()} className="grid size-9 place-items-center rounded-full bg-[#008069] text-white disabled:opacity-50" aria-label="Enviar">
+          <button type="submit" disabled={escribiendo || !texto.trim()} className="grid size-9 place-items-center rounded-full bg-[#008069] text-white disabled:opacity-50" aria-label="Enviar">
             ➤
           </button>
         </form>

@@ -168,7 +168,7 @@ export default function Bandeja() {
           <h1 className="px-1 text-lg font-semibold">Conversaciones</h1>
           <div className="flex flex-wrap gap-1">
             {FILTROS.map((f) => (
-              <button
+              <button type="button"
                 key={f.id}
                 onClick={() => setFiltro(f.id)}
                 className={`rounded-full px-2.5 py-1 text-xs ${filtro === f.id ? "bg-marca-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
@@ -188,7 +188,7 @@ export default function Bandeja() {
           {lista.datos?.length === 0 && <Vacio titulo="Sin conversaciones" texto={filtro === "atencion" ? "Nadie necesita atención ahora mismo." : "Aún no hay conversaciones aquí."} />}
           {lista.datos?.map((c) => (
             <li key={c.id}>
-              <button
+              <button type="button"
                 onClick={() => abrir(c.id)}
                 className={`flex w-full gap-3 border-b border-slate-50 px-4 py-3 text-left hover:bg-slate-50 ${seleccion === c.id ? "bg-marca-50" : ""}`}
               >
@@ -223,7 +223,7 @@ export default function Bandeja() {
         ) : (
           <>
             <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
-              <button className="md:hidden" onClick={() => setSeleccion(null)} aria-label="Volver">
+              <button type="button" className="md:hidden" onClick={() => setSeleccion(null)} aria-label="Volver">
                 ←
               </button>
               <div className="min-w-0 flex-1">
@@ -263,7 +263,7 @@ export default function Bandeja() {
                     <strong>{a.tipo === "transferencia" ? "Para atender" : a.tipo === "comprobante" ? "Comprobante" : a.tipo === "error" ? "Error del bot" : "Consulta"}:</strong> {a.motivo}
                   </p>
                 ))}
-                <button onClick={() => accion("atendida")} className="mt-1 text-xs font-medium underline">
+                <button type="button" onClick={() => accion("atendida")} className="mt-1 text-xs font-medium underline">
                   Marcar como atendido
                 </button>
               </div>

@@ -56,6 +56,13 @@ function DetallePedido({ id, onCerrar, onCambio }: { id: string; onCerrar: () =>
   useEffect(() => {
     setTotal(datos ? String(datos.pedido.total) : "");
   }, [datos]);
+  useEffect(() => {
+    const alPresionar = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCerrar();
+    };
+    window.addEventListener("keydown", alPresionar);
+    return () => window.removeEventListener("keydown", alPresionar);
+  }, [onCerrar]);
 
   if (!datos) return null;
   const p = datos.pedido;
@@ -75,8 +82,9 @@ function DetallePedido({ id, onCerrar, onCambio }: { id: string; onCerrar: () =>
   }
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-black/20" onClick={onCerrar}>
-      <div className="h-full w-full max-w-lg overflow-y-auto bg-white shadow-xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-40 flex justify-end">
+      <button type="button" aria-label="Cerrar detalle" className="absolute inset-0 bg-black/20" onClick={onCerrar} />
+      <div role="dialog" aria-modal="true" aria-label={`Pedido ${p.numero}`} className="relative h-full w-full max-w-lg overflow-y-auto bg-white shadow-xl">
         <header className="flex items-start justify-between border-b border-slate-100 p-5">
           <div>
             <p className="font-mono text-lg font-semibold">{p.numero}</p>
@@ -84,7 +92,7 @@ function DetallePedido({ id, onCerrar, onCambio }: { id: string; onCerrar: () =>
               {p.cliente_nombre} · {new Date(p.creado_en).toLocaleString("es-EC")}
             </p>
           </div>
-          <button onClick={onCerrar} className="text-xl text-slate-400 hover:text-slate-700" aria-label="Cerrar">
+          <button type="button" onClick={onCerrar} className="text-xl text-slate-400 hover:text-slate-700" aria-label="Cerrar">
             ×
           </button>
         </header>

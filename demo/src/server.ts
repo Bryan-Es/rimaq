@@ -40,7 +40,9 @@ app.use(express.static(path.resolve("public")));
 function registrarAviso(id: string, aviso?: { tipo: "consulta" | "transferencia"; motivo: string }) {
   if (!aviso) return;
   const etiqueta = aviso.tipo === "consulta" ? "❓ Consulta para un asesor" : "⚠️  Transferido a un asesor";
-  console.log(`   ${etiqueta} (${id}): ${aviso.motivo}`);
+  // Sin saltos de línea ni caracteres de control: el texto viene del cliente.
+  const limpio = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 300);
+  console.log(`   ${etiqueta} (${limpio(id)}): ${limpio(aviso.motivo)}`);
 }
 
 // ---------- Simulador web (para demos sin WhatsApp) ----------

@@ -98,15 +98,15 @@ export default function LayoutPanel({ children }: { children: ReactNode }) {
             <div className="border-t border-slate-100 p-4 text-sm">
               <p className="truncate font-medium">{yo.usuario.nombre}</p>
               <p className="text-xs text-slate-500">{yo.usuario.rol === "admin" ? "Administrador" : "Vendedor"}</p>
-              <button onClick={salir} className="mt-2 text-xs text-slate-500 hover:text-slate-800">
+              <button type="button" onClick={salir} className="mt-2 text-xs text-slate-500 hover:text-slate-800">
                 Cerrar sesión
               </button>
             </div>
           </aside>
-          {menu && <div className="fixed inset-0 z-30 bg-black/20 lg:hidden" onClick={() => setMenu(false)} />}
+          {menu && <button type="button" aria-label="Cerrar menú" className="fixed inset-0 z-30 bg-black/20 lg:hidden" onClick={() => setMenu(false)} />}
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
-              <button onClick={() => setMenu(true)} className="text-xl" aria-label="Abrir menú">
+              <button type="button" onClick={() => setMenu(true)} className="text-xl" aria-label="Abrir menú">
                 ☰
               </button>
               <Logo />

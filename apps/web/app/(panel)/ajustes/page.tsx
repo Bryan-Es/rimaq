@@ -224,7 +224,7 @@ function FormTienda({ tienda, guardar }: { tienda: Tienda; guardar: (t: Tienda) 
                     />
                   )}
                   <label className="flex items-center gap-2 text-xs text-slate-600">
-                    <input type="radio" name="por_defecto" checked={z.por_defecto} onChange={() => setEnv({ tarifas: env.tarifas.map((x, j) => ({ ...x, por_defecto: j === i })) })} />
+                    <input type="radio" name="por_defecto" checked={z.por_defecto} onChange={() => setEnv({ tarifas: env.tarifas.map((x, j) => ({ ...x, por_defecto: j === i })) })} />{" "}
                     Usar como zona por defecto
                   </label>
                 </div>
@@ -465,7 +465,7 @@ function Equipo() {
               />
               <Interruptor activo={m.recibe_avisos} onChange={(v) => puedeEditar && editar(m.id, { recibe_avisos: v })} texto="Avisos" />
               {esAdmin && m.id !== yo.usuario.id && (
-                <button className="text-xs text-slate-500 hover:underline" onClick={() => editar(m.id, { activo: !m.activo })}>
+                <button type="button" className="text-xs text-slate-500 hover:underline" onClick={() => editar(m.id, { activo: !m.activo })}>
                   {m.activo ? "Desactivar" : "Activar"}
                 </button>
               )}
@@ -509,7 +509,7 @@ export default function Ajustes() {
       <Titulo titulo="Ajustes" />
       <div className="mb-6 flex flex-wrap gap-1 border-b border-slate-200">
         {PESTANAS.filter((p) => esAdmin || !p.admin).map((p) => (
-          <button key={p.id} onClick={() => setPestana(p.id)} className={`-mb-px border-b-2 px-4 py-2 text-sm ${pestana === p.id ? "border-marca-600 font-medium text-marca-900" : "border-transparent text-slate-500"}`}>
+          <button type="button" key={p.id} onClick={() => setPestana(p.id)} className={`-mb-px border-b-2 px-4 py-2 text-sm ${pestana === p.id ? "border-marca-600 font-medium text-marca-900" : "border-transparent text-slate-500"}`}>
             {p.texto}
           </button>
         ))}
