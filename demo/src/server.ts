@@ -38,7 +38,7 @@ app.use(express.static(path.resolve("public")));
 
 /** Texto del cliente apto para la consola: sin saltos de línea ni caracteres de control. */
 function limpiarLog(s: unknown): string {
-  return String(s).replace(/[\r\n]+/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 300);
+  return String(s).replace(/\n|\r/g, " ").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, 300);
 }
 
 /** En el demo los avisos al equipo solo se muestran en consola; en el SaaS irán a la bandeja de los asesores. */
