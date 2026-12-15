@@ -1,0 +1,31 @@
+# Servicios locales del MVP: PostgreSQL (con pgvector) y Redis.
+# Arranque: npm run servicios
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: rimaq-postgres
+    environment:
+      POSTGRES_USER: rimaq_admin
+      POSTGRES_PASSWORD: rimaq_admin_local
+      POSTGRES_DB: rimaq
+    ports:
+      - "5433:5432"
+    volumes:
+      - rimaq-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rimaq_admin -d rimaq"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: rimaq-redis
+    ports:
+      - "6380:6379"
+    volumes:
+      - rimaq-redis:/data
+
+volumes:
+  rimaq-pg:
+  rimaq-redis:

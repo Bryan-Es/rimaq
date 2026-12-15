@@ -1,27 +1,25 @@
 {
-  "name": "demo-bot-whatsapp",
-  "version": "1.0.0",
-  "description": "Demo: asesor de ventas por WhatsApp con Claude para tiendas de tecnología",
+  "name": "rimaq",
+  "private": true,
+  "type": "module",
+  "description": "Rimaq: agente de ventas por WhatsApp con IA para negocios de Ecuador",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "demo"
+  ],
   "scripts": {
-    "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts",
-    "typecheck": "tsc"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
-    "dotenv": "^18.0.10",
-    "exceljs": "^4.4.0",
-    "express": "^5.3.0",
-    "zod": "^4.6.7"
+    "servicios": "docker compose up -d",
+    "db:migrar": "npm -w @rimaq/db run migrar",
+    "db:semilla": "npm -w @rimaq/db run semilla",
+    "dev": "concurrently -n api,web -c blue,green \"npm -w @rimaq/api run dev\" \"npm -w @rimaq/web run dev\"",
+    "dev:api": "npm -w @rimaq/api run dev",
+    "dev:web": "npm -w @rimaq/web run dev",
+    "demo": "npm -w demo-bot-whatsapp run dev",
+    "typecheck": "npm -w @rimaq/core run typecheck && npm -w @rimaq/db run typecheck && npm -w @rimaq/api run typecheck && npm -w @rimaq/web run typecheck",
+    "test": "npm -w @rimaq/core run test"
   },
   "devDependencies": {
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.12",
-    "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
-  },
-  "type": "module"
+    "concurrently": "^9.2.1"
+  }
 }
