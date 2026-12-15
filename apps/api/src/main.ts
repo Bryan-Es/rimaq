@@ -15,6 +15,14 @@ for (const v of ["DATABASE_URL", "REDIS_URL", "JWT_SECRETO", "RIMAQ_CLAVE_CIFRAD
     process.exit(1);
   }
 }
+if (process.env.JWT_SECRETO!.length < 32) {
+  console.error("JWT_SECRETO debe tener al menos 32 caracteres");
+  process.exit(1);
+}
+if (!/^[0-9a-f]{64}$/i.test(process.env.RIMAQ_CLAVE_CIFRADO!)) {
+  console.error("RIMAQ_CLAVE_CIFRADO debe tener 64 caracteres hexadecimales (ver .env.example)");
+  process.exit(1);
+}
 
 const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true, logger: ["error", "warn", "log"] });
 app.useBodyParser("json", { limit: "20mb" });

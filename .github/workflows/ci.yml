@@ -59,7 +59,7 @@ jobs:
       DATABASE_ADMIN_URL: postgres://rimaq_admin:ci_admin@localhost:5432/rimaq
       REDIS_URL: redis://localhost:6379
       RIMAQ_CLAVE_CIFRADO: "0000000000000000000000000000000000000000000000000000000000000000"
-      JWT_SECRETO: ci-jwt-solo-para-pruebas
+      JWT_SECRETO: ci-jwt-solo-para-pruebas-no-usar-en-produccion
       WHATSAPP_VERIFY_TOKEN: ci-verify
       META_APP_SECRET: ci-app-secret
       API_PORT: 4000
