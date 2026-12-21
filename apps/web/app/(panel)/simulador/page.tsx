@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, hora, useEventos } from "@/lib/api";
 import { useToast } from "@/components/ui";
 import { useYo } from "@/components/sesion";
+import { TextoWhatsApp } from "@/components/texto-whatsapp";
 
 interface Mensaje {
   id: string;
@@ -124,7 +125,7 @@ export default function Simulador() {
                 <div className={`max-w-[80%] rounded-lg px-2.5 py-1.5 text-sm shadow-sm ${m.autor === "cliente" ? "bg-[#d9fdd3]" : "bg-white"}`}>
                   {m.autor === "asesor" && <p className="text-[11px] font-semibold text-indigo-700">Asesor</p>}
                   {m.adjunto && <p className="text-xs text-slate-500">{m.adjunto.tipo === "imagen" ? "📷 Imagen" : "📄 Documento"}</p>}
-                  <p className="burbuja">{m.texto}</p>
+                  <TextoWhatsApp className="burbuja" texto={m.texto} />
                   <p className="text-right text-[10px] text-slate-400">{hora(m.creado_en)}</p>
                 </div>
               </div>

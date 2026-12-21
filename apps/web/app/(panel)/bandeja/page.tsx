@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, dinero, hace, hora, useDatos, useEventos, ESTADOS_PEDIDO } from "@/lib/api";
 import { Boton, Insignia, Selector, Vacio, useToast } from "@/components/ui";
 import { useYo } from "@/components/sesion";
+import { TextoWhatsApp } from "@/components/texto-whatsapp";
 
 interface ItemLista {
   id: string;
@@ -82,7 +83,7 @@ function Burbuja({ m }: { m: Mensaje }) {
             )}
           </a>
         )}
-        <p className="burbuja">{m.texto.replace(/^\((?:archivo|mensaje de tipo) .*\)$/, "(mensaje que el bot no puede leer)")}</p>
+        <TextoWhatsApp className="burbuja" texto={m.texto.replace(/^\((?:archivo|mensaje de tipo) .*\)$/, "(mensaje que el bot no puede leer)")} />
         <p className="mt-0.5 text-right text-[10px] text-slate-400">{hora(m.creado_en)}</p>
       </div>
     </div>
