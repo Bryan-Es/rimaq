@@ -1,0 +1,157 @@
+# Revisiones en cada pull request y en cada cambio a main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: Tipos, pruebas y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Revisión de tipos
+        run: npm run typecheck
+      - name: Pruebas unitarias
+        run: npm test
+      - name: Build del panel
+        run: npm -w @rimaq/web run build
+
+  integracion:
+    name: Base de datos y API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: rimaq_admin
+          POSTGRES_DB: rimaq
+          # Base desechable, solo accesible desde el runner: sin contraseña para el administrador.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rimaq_admin -d rimaq"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Valores solo para CI: la base se crea y se destruye en cada ejecución.
+      # DATABASE_URL (con una clave aleatoria para rimaq_app) se genera en el primer paso.
+      DATABASE_ADMIN_URL: postgres://rimaq_admin@localhost:5432/rimaq
+      REDIS_URL: redis://localhost:6379
+      RIMAQ_CLAVE_CIFRADO: "0000000000000000000000000000000000000000000000000000000000000000"
+      JWT_SECRETO: ci-jwt-solo-para-pruebas-no-usar-en-produccion
+      WHATSAPP_VERIFY_TOKEN: ci-verify
+      META_APP_SECRET: ci-app-secret
+      API_PORT: 4000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Clave aleatoria del usuario de la aplicación
+        run: echo "DATABASE_URL=postgres://rimaq_app:$(openssl rand -hex 24)@localhost:5432/rimaq" >> "$GITHUB_ENV"
+      - name: Migraciones
+        run: npm run db:migrar
+      - name: Migraciones de nuevo (deben ser idempotentes)
+        run: npm run db:migrar
+      - name: Semilla
+        run: npm run db:semilla
+      - name: Aislamiento entre tiendas (RLS)
+        run: npm run test:integracion
+      - name: Arrancar la API
+        run: |
+          npm -w @rimaq/api run start > api.log 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:4000/api/auth/yo || true)
+            [ "$code" = "401" ] && exit 0
+            sleep 1
+          done
+          cat api.log
+          exit 1
+      - name: Pruebas de humo de la API
+        run: |
+          set -e
+          esperar() { # esperar <código> <descripción> <curl args...>
+            local esperado=$1 desc=$2; shift 2
+            local code
+            code=$(curl -s -o /dev/null -w "%{http_code}" "$@")
+            if [ "$code" != "$esperado" ]; then echo "FALLA: $desc (esperado $esperado, recibido $code)"; exit 1; fi
+            echo "ok: $desc"
+          }
+          esperar 401 "sin sesión no hay datos" http://localhost:4000/api/resumen
+          esperar 401 "login con clave incorrecta" -H "Content-Type: application/json" \
+            -d '{"email":"admin@tecnomundo.ec","password":"incorrecta"}' http://localhost:4000/api/auth/login
+          esperar 201 "login de la tienda demo" -c cookies.txt -H "Content-Type: application/json" \
+            -d '{"email":"admin@tecnomundo.ec","password":"rimaq-demo-2026"}' http://localhost:4000/api/auth/login
+          esperar 200 "resumen con sesión" -b cookies.txt http://localhost:4000/api/resumen
+          esperar 403 "webhook: token de verificación incorrecto" \
+            "http://localhost:4000/webhook?hub.mode=subscribe&hub.verify_token=otro&hub.challenge=1"
+          esperar 200 "webhook: verificación correcta" \
+            "http://localhost:4000/webhook?hub.mode=subscribe&hub.verify_token=ci-verify&hub.challenge=1"
+          cuerpo='{"object":"whatsapp_business_account","entry":[]}'
+          esperar 401 "webhook: rechaza mensajes sin firma" -H "Content-Type: application/json" \
+            -d "$cuerpo" http://localhost:4000/webhook
+          esperar 401 "webhook: rechaza firma incorrecta" -H "Content-Type: application/json" \
+            -H "X-Hub-Signature-256: sha256=00" -d "$cuerpo" http://localhost:4000/webhook
+          firma=$(printf '%s' "$cuerpo" | openssl dgst -sha256 -hmac "$META_APP_SECRET" | sed 's/^.* //')
+          esperar 200 "webhook: acepta firma válida" -H "Content-Type: application/json" \
+            -H "X-Hub-Signature-256: sha256=$firma" -d "$cuerpo" http://localhost:4000/webhook
+      - name: Log de la API
+        if: failure()
+        run: cat api.log || true
+
+  dependencias:
+    name: Dependencias vulnerables
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: npm audit (producción, severidad alta o crítica)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Revisión de dependencias nuevas del pull request
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+
+  secretos:
+    name: Secretos en el código
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

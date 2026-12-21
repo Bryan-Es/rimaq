@@ -1,2 +1,7 @@
 node_modules
 .env
+.env.local
+.next
+dist
+*.tsbuildinfo
+apps/api/subidas
