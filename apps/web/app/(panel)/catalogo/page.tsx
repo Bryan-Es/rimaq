@@ -52,6 +52,13 @@ const CAMPOS: { id: string; texto: string; obligatorio?: boolean }[] = [
   { id: "garantia_meses", texto: "Garantía (meses)" },
 ];
 
+/** Campos obligatorios que todavía no tienen columna asignada. */
+function Faltantes({ mapeo }: { mapeo: Record<string, string> }) {
+  const faltan = CAMPOS.filter((c) => c.obligatorio && !mapeo[c.id]).map((c) => c.texto);
+  if (faltan.length === 0) return null;
+  return <p className="text-sm text-amber-700">Elige la columna de: {faltan.join(", ")}.</p>;
+}
+
 const mensajeError = (e: unknown) => (e instanceof ErrorApi && e.detalle?.length ? `${e.message}: ${e.detalle.join("; ")}` : (e as Error).message);
 
 /** Editor del mapeo: qué columna del cliente va en cada campo, más las columnas de stock por ciudad. */
@@ -211,6 +218,7 @@ function Importar({ onListo }: { onListo: () => void }) {
             <Boton onClick={importar} cargando={cargando} disabled={!mapeo.sku || !mapeo.nombre || !mapeo.precio_efectivo}>
               Importar
             </Boton>
+            <Faltantes mapeo={mapeo} />
             <Boton variante="secundario" onClick={() => setAnalisis(undefined)}>
               Cancelar
             </Boton>
@@ -313,9 +321,12 @@ function ConectorForm({ actual, onListo }: { actual?: Conector; onListo: () => v
             {prueba.vista_previa.total_errores ? ` (${prueba.vista_previa.total_errores} con errores, p. ej. fila ${prueba.vista_previa.errores[0]?.fila}: ${prueba.vista_previa.errores[0]?.error})` : ""}.
           </p>
           <EditorMapeo columnas={prueba.columnas} mapeo={mapeo} onChange={setMapeo} />
-          <Boton onClick={guardar} cargando={cargando} disabled={!mapeo.sku || !mapeo.nombre || !mapeo.precio_efectivo}>
-            {actual ? "Guardar y sincronizar" : "Conectar y sincronizar ahora"}
-          </Boton>
+          <div className="flex flex-wrap items-center gap-3">
+            <Boton onClick={guardar} cargando={cargando} disabled={!mapeo.sku || !mapeo.nombre || !mapeo.precio_efectivo}>
+              {actual ? "Guardar y sincronizar" : "Conectar y sincronizar ahora"}
+            </Boton>
+            <Faltantes mapeo={mapeo} />
+          </div>
         </div>
       )}
     </div>

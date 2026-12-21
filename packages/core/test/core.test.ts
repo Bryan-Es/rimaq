@@ -15,6 +15,7 @@ import {
   generarNumeroPedido,
   parseCsv,
   parseXlsx,
+  sugerirMapeo,
   type Producto,
 } from "../src/index.js";
 
@@ -129,4 +130,15 @@ test("el mapeo ignora campos desconocidos y no toca el prototipo", () => {
 
 test("número de pedido con prefijo y 6 caracteres sin ambigüedad", () => {
   assert.match(generarNumeroPedido("TM"), /^TM-[A-HJ-NP-Z2-9]{6}$/);
+});
+
+test("sugerir mapeo usa la descripción como nombre si no hay otra columna", () => {
+  const m = sugerirMapeo(["codigo", "descripcion", "precio_contado", "precio_credito", "existencias", "familia"]);
+  assert.equal(m.sku, "codigo");
+  assert.equal(m.nombre, "descripcion");
+  assert.equal(m.descripcion, undefined);
+  assert.equal(m.precio_efectivo, "precio_contado");
+  assert.equal(m.precio_tarjeta, "precio_credito");
+  assert.equal(m.categoria, "familia");
+  assert.equal(m.stock_general, "existencias");
 });

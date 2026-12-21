@@ -199,6 +199,11 @@ export function sugerirMapeo(columnas: string[]): Mapeo {
       usadas.add(c);
     }
   }
+  // Muchos sistemas solo tienen "descripcion" como nombre del producto.
+  if (!mapeo.nombre && mapeo.descripcion) {
+    mapeo.nombre = mapeo.descripcion;
+    delete mapeo.descripcion;
+  }
   for (const c of cols) {
     const m = c.match(/^(?:stock|existencia|existencias|inventario|cantidad)_(.+)$/);
     if (m) mapeo[`stock_${m[1]}`] = c;
